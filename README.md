@@ -4,6 +4,10 @@ English | [繁體中文](README.zh-TW.md)
 
 A floating "dynamic island" for the Windows desktop that shows and controls what Spotify is playing.
 
+## [⬇ Download Music Island (Windows installer)](https://github.com/johnm200401/music-island-app/releases/latest/download/Music-Island-Setup.exe)
+
+Click the link above, then run the downloaded file.
+
 ![Four skins: Classic dark, Pure black, Light, Album color](docs/skins-en.png)
 
 > Music Island is an independent third-party app. It is **not an official Spotify product** and is not endorsed or sponsored by Spotify. Spotify is a trademark of Spotify AB. Song information and cover art are supplied and made available by Spotify.
@@ -30,7 +34,7 @@ A floating "dynamic island" for the Windows desktop that shows and controls what
 
 ## Install and set up
 
-1. Download the installer from Releases and run it. It is not code-signed, so Windows may show "Windows protected your PC". If you would rather not trust it, build it yourself as described below.
+1. [Download the installer](https://github.com/johnm200401/music-island-app/releases/latest/download/Music-Island-Setup.exe) and run it. It is not code-signed, so Windows may show "Windows protected your PC"; click **More info**, then **Run anyway**. If you would rather not trust it, build it yourself as described below.
 2. Click the island to open the drawer, read and accept the terms, and follow the three steps on screen:
    1. Click **Open**, sign in to the [Spotify developer dashboard](https://developer.spotify.com/dashboard) and click **Create app**. Any name and description will do.
    2. Click **Copy URL** and paste it into **Redirect URIs**. It must match exactly: `http://127.0.0.1:43821/callback`. Tick **Web API** and save.

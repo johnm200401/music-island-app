@@ -4,9 +4,13 @@
 
 Windows 桌面上的懸浮「動態島」，用來看和控制 Spotify 正在播放的歌。
 
+## [⬇ 下載 Music Island（Windows 安裝檔）](https://github.com/johnm200401/music-island-app/releases/latest/download/Music-Island-Setup.exe)
+
+點上面的連結就會下載，下載後點兩下安裝。
+
 ![4 款皮膚：經典黑、純黑、淺色、封面色](docs/skins.png)
 
-> Music Island 是獨立的第三方程式，**不是 Spotify 的官方產品**，也沒有得到 Spotify 的認可或贊助。Spotify 是 Spotify AB 的商標。
+> Music Island 是獨立的第三方程式，**不是 Spotify 的官方產品**，也沒有得到 Spotify 的認可或贊助。Spotify 是 Spotify AB 的商標。歌曲資訊和封面由 Spotify 提供。
 
 ## 功能
 
@@ -30,7 +34,7 @@ Windows 桌面上的懸浮「動態島」，用來看和控制 Spotify 正在播
 
 ## 安裝與設定
 
-1. 從 Releases 下載安裝檔並執行。安裝檔沒有數位簽章，Windows 可能會跳出「Windows 已保護您的電腦」；不放心的話可以照下面的步驟自己編譯。
+1. [下載安裝檔](https://github.com/johnm200401/music-island-app/releases/latest/download/Music-Island-Setup.exe)並執行。安裝檔沒有數位簽章，Windows 可能會跳出「Windows 已保護您的電腦」，按「其他資訊」→「仍要執行」就能安裝；不放心的話可以照下面的步驟自己編譯。
 2. 點一下動態島展開抽屜，看過並同意條款，再照畫面上的三個步驟設定 Client ID：
    1. 按「開啟網頁」，登入 [Spotify 開發者後台](https://developer.spotify.com/dashboard)，按 **Create app**，名稱和說明隨意填。
    2. 按「複製網址」，貼到 **Redirect URIs**，要一字不差：`http://127.0.0.1:43821/callback`。API 勾選 **Web API**，然後儲存。
