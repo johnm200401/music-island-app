@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#26262c"/>
+      <stop offset="1" stop-color="#0b0b0d"/>
+    </linearGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c4a8ff"/>
+      <stop offset="1" stop-color="#5b2fd0"/>
+    </linearGradient>
+  </defs>
+  <!-- tile -->
+  <rect x="32" y="32" width="960" height="960" rx="216" fill="url(#bg)"/>
+  <rect x="33" y="33" width="958" height="958" rx="215" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
+  <!-- the island -->
+  <rect x="120" y="382" width="784" height="260" rx="130" fill="#000"/>
+  <rect x="121" y="383" width="782" height="258" rx="129" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="3"/>
+  <!-- album cover -->
+  <rect x="160" y="422" width="180" height="180" rx="52" fill="url(#cover)"/>
+  <!-- sound bars -->
+  <g fill="#a97bff">
+    <rect x="404" y="472" width="44" height="80" rx="22"/>
+    <rect x="480" y="432" width="44" height="160" rx="22"/>
+    <rect x="556" y="452" width="44" height="120" rx="22"/>
+    <rect x="632" y="482" width="44" height="60" rx="22"/>
+  </g>
+  <!-- progress -->
+  <rect x="716" y="500" width="140" height="24" rx="12" fill="#ffffff" fill-opacity="0.18"/>
+  <rect x="716" y="500" width="70" height="24" rx="12" fill="#ffffff" fill-opacity="0.85"/>
+</svg>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <title>Music Island</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <div id="handle"></div>
+    <div id="peek" title="點一下叫出來" data-en-title="Click to bring it back"></div>
+    <div id="ctx" class="ctx"></div>
+    <div id="island" class="down">
+      <div class="plate"></div>
+      <div class="glow-core" id="glow-core"><i></i><i></i><i></i></div>
+      <div class="glow-rim" id="glow-rim"></div>
+      <div class="bar" id="bar">
+        <div class="cover" id="cover" title="點一下展開或收合清單，按住可拖曳移動" data-en-title="Click to open or close the list, hold to move">
+          <div class="cover-note">
+            <svg viewBox="0 0 24 24"><path d="M9 17.5V6l10-2v11.5" /><circle cx="6.5" cy="17.5" r="2.5" /><circle cx="16.5" cy="15.5" r="2.5" /></svg>
+          </div>
+          <!-- The dot shows our own mark: cover art may not be cropped. -->
+          <div class="mark"><svg viewBox="0 0 24 24"><path d="M5.5 10.5v3M9.8 7v10M14.2 8.8v6.4M18.5 10.8v2.4" /></svg></div>
+        </div>
+        <div class="meta">
+          <div class="title-row">
+            <span class="title" id="title"></span>
+            <span class="explicit" id="explicit" hidden></span>
+            <span class="artist" id="artist"></span>
+            <span class="time" id="time"></span>
+            <span class="vol" id="vol">
+              <svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></svg>
+              <span class="vol-track"><span class="vol-fill" id="vol-fill"></span></span>
+              <span class="vol-num" id="vol-num"></span>
+            </span>
+          </div>
+          <div class="progress" id="progress">
+            <div class="track"><div class="fill"></div><div class="knob"></div></div>
+          </div>
+          <div class="next"><span class="next-label"></span><span id="next"></span></div>
+        </div>
+        <div class="controls">
+          <button class="ctl" id="btn-prev" title="上一首" data-en-title="Previous">
+            <svg viewBox="0 0 24 24"><path class="solid" d="M18 6.2v11.6L9.4 12z" /><path d="M6.5 6.5v11" /></svg>
+          </button>
+          <button class="ctl play" id="btn-play" title="播放／暫停" data-en-title="Play / pause">
+            <svg class="i-pause" viewBox="0 0 24 24"><path class="solid" d="M7 5.5h3.4v13H7zM13.6 5.5H17v13h-3.4z" /></svg>
+            <svg class="i-play" viewBox="0 0 24 24"><path class="solid" d="M8 5.5v13l11-6.5z" /></svg>
+          </button>
+          <button class="ctl" id="btn-next" title="下一首" data-en-title="Next">
+            <svg viewBox="0 0 24 24"><path class="solid" d="M6 6.2v11.6L14.6 12z" /><path d="M17.5 6.5v11" /></svg>
+          </button>
+        </div>
+        <button class="spotify-icon" id="bar-spotify" title="OPEN SPOTIFY"></button>
+        <button class="bar-pin" id="bar-pin" title="已釘住細長條，點一下改成鎖定展開清單" data-en-title="The bar is pinned. Click to keep the list open too">
+          <svg viewBox="0 0 24 24"><path d="M9 3.5h6l-1 5 3.5 3.5v1.5h-11V12L10 8.5z" /><path d="M12 13.5V20" /></svg>
+        </button>
+      </div>
+
+      <div class="drawer" id="drawer">
+        <div class="drawer-head">
+          <div class="tabs" id="tabs">
+            <button class="tab active" data-tab="queue" data-en="Queue">待播清單</button>
+            <button class="tab" data-tab="library" title="歌單 · 已按讚的歌曲" data-en-title="Playlists · Liked Songs" data-en="Playlists">歌單</button>
+            <button class="tab" data-tab="recent" data-en="Recent">最近播放</button>
+            <span class="tab-pill"></span>
+          </div>
+          <div class="tools" id="tools">
+            <button class="tool like" id="btn-like" title="加入已按讚的歌曲">
+              <svg class="plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 8.5v7M8.5 12h7" /></svg>
+              <svg class="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M8.7 12.2l2.3 2.3 4.4-4.8" /></svg>
+            </button>
+            <button class="tool" id="btn-shuffle" title="隨機播放">
+              <svg viewBox="0 0 24 24"><path d="M4 7.5h3c3.4 0 4.6 9 8.5 9H19M4 16.5h3c1.5 0 2.5-1.9 3.4-4M13.6 9.4c.6-1.1 1.3-1.9 1.9-1.9H19M16.8 5.2l2.3 2.3-2.3 2.3M16.8 14.2l2.3 2.3-2.3 2.3" /></svg>
+            </button>
+            <button class="tool" id="btn-repeat" title="重複播放：關">
+              <svg viewBox="0 0 24 24"><path d="M5 11.5V10a2.5 2.5 0 0 1 2.5-2.5H19M16.7 5.2 19 7.5l-2.3 2.3M19 12.5V14a2.5 2.5 0 0 1-2.5 2.5H5M7.3 18.8 5 16.5l2.3-2.3" /></svg>
+              <span class="badge">1</span>
+            </button>
+            <button class="tool" id="btn-devices" title="切換播放裝置" data-en-title="Switch device">
+              <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="12" height="9" rx="1.5" /><path d="M7 18h5M9.5 14v4" /><rect x="17" y="8" width="4" height="10" rx="1.2" /></svg>
+            </button>
+          </div>
+          <button class="tool gear" id="btn-settings" title="設定" data-en-title="Settings">
+            <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>
+          </button>
+          <button class="pin" id="pin" title="只釘住細長條">
+            <svg viewBox="0 0 24 24"><path d="M9 3.5h6l-1 5 3.5 3.5v1.5h-11V12L10 8.5z" /><path d="M12 13.5V20" /></svg>
+          </button>
+        </div>
+        <div class="list" id="list"></div>
+        <div class="drawer-vol disabled" id="drawer-vol">
+          <button class="vol-mute" id="btn-mute" title="靜音／取消靜音" data-en-title="Mute / unmute">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+              <path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+            </svg>
+          </button>
+          <div class="vol-slider" id="vol-slider" title="拖曳調整音量" data-en-title="Drag to change the volume">
+            <div class="track"><div class="fill" id="vol-slider-fill"></div><div class="knob"></div></div>
+          </div>
+          <span class="vol-slider-num" id="vol-slider-num">--</span>
+          <button class="by-spotify" id="by-spotify"><span class="spotify-logo"></span><span>OPEN SPOTIFY</span></button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

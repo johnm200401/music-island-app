@@ -1,0 +1,1771 @@
+/* Skins: the tray's "皮膚" menu sets data-skin on <html>. Colors on the island
+   must come from these variables, or they break in the light skin. */
+:root {
+  --ink: 255 255 255; /* overlays, borders and faint text, with an alpha */
+  --label: rgb(var(--ink) / 0.38);
+  --strong: #fff;
+  --knob: #fff;
+  --on-accent: #111;
+  --menu-bg: #1c1c21;
+  --err: #ff8a80;
+  --err-text: #ffb4ab;
+  --accent: hsl(262 80% 66%);
+  --accent-2: hsl(320 70% 50%);
+  --bg: #0d0d10;
+  --fg: #f4f4f6;
+  --dim: rgb(var(--ink) / 0.52);
+  --faint: rgb(var(--ink) / 0.1);
+  --spring: cubic-bezier(0.32, 1.28, 0.54, 1);
+  --ease-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root[data-skin="black"] {
+  --bg: #000;
+  --fg: #fff;
+  --dim: rgb(var(--ink) / 0.7);
+  --label: rgb(var(--ink) / 0.55);
+  --faint: rgb(var(--ink) / 0.2);
+  --menu-bg: #121212;
+}
+
+:root[data-skin="light"] {
+  --ink: 0 0 0;
+  --bg: #f7f7f9;
+  --fg: #1a1a1f;
+  --dim: rgb(var(--ink) / 0.62);
+  --label: rgb(var(--ink) / 0.56);
+  --faint: rgb(var(--ink) / 0.14);
+  --strong: #000;
+  --knob: #1a1a1f;
+  --on-accent: #fff;
+  --menu-bg: #fff;
+  --err: #b3261e;
+  --err-text: #8c1d18;
+}
+
+/* Deep shade of the album art; --cover-* come from applyAccent in main.ts. */
+:root[data-skin="cover"] {
+  --bg: var(--cover-bg, #0d0d10);
+  --menu-bg: var(--cover-menu, #1c1c21);
+  --dim: rgb(var(--ink) / 0.62);
+  --label: rgb(var(--ink) / 0.48);
+  --faint: rgb(var(--ink) / 0.15);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  color: var(--fg);
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft JhengHei UI", "Microsoft JhengHei", sans-serif;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ------------------------------------------------------------ island shell */
+
+#island {
+  position: absolute;
+  left: 50%;
+  width: var(--bar-w);
+  height: var(--bar-h);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: calc(var(--bar-h) / 2);
+  background: var(--bg);
+  /* No outer drop shadow: the window is clipped to the island's shape
+     (that is how clicks pass through), so it would be cut off anyway. */
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.09);
+  opacity: 0;
+  /* collapse: quick and calm */
+  transition:
+    width 0.3s var(--ease-out),
+    height 0.34s var(--ease-out),
+    border-radius 0.34s var(--ease-out),
+    opacity 0.25s ease;
+  will-change: width, height;
+}
+
+#island.ready {
+  opacity: var(--island-opacity, 1);
+}
+
+#island.down {
+  top: var(--bar-top);
+}
+
+#island.up {
+  bottom: var(--bar-bottom-gap);
+  flex-direction: column-reverse;
+}
+
+#island.open {
+  width: var(--exp-w);
+  height: calc(var(--bar-h) + var(--drawer-h));
+  border-radius: 24px;
+  /* expand: a little springy, like a dynamic island */
+  transition:
+    width 0.42s var(--spring),
+    height 0.46s var(--spring),
+    border-radius 0.4s var(--spring),
+    opacity 0.25s ease;
+}
+
+/* ------------------------------------------------------------ auto-hide */
+
+#island {
+  translate: 0 0;
+}
+
+#island,
+#island.open {
+  transition-property: width, height, border-radius, opacity, translate, background-color;
+}
+
+#island:not(.open) {
+  transition-duration: 0.3s, 0.34s, 0.34s, 0.25s, 0.34s, 0.5s;
+}
+
+#island.open {
+  transition-duration: 0.42s, 0.46s, 0.4s, 0.25s, 0.34s, 0.5s;
+}
+
+/* Slide past the docked edge (a little extra so nothing peeks out). */
+body.dock-top #island.hidden {
+  translate: 0 calc(-1 * (var(--bar-h) + var(--gap) + 8px));
+}
+
+body.dock-bottom #island.hidden {
+  translate: 0 calc(var(--bar-h) + var(--gap) + 8px);
+}
+
+body.dock-left #island.hidden {
+  translate: calc(-1 * (var(--bar-w) + var(--gap) + 8px)) 0;
+}
+
+body.dock-right #island.hidden {
+  translate: calc(var(--bar-w) + var(--gap) + 8px) 0;
+}
+
+/* The little pill left on the edge so you know where it went
+   (horizontal on top / bottom, vertical on left / right). */
+#handle {
+  position: absolute;
+  left: var(--handle-x, -100px);
+  top: var(--handle-y, -10px);
+  width: var(--handle-w, 64px);
+  height: var(--handle-h, 4px);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+body.is-hidden #handle {
+  opacity: 1;
+  transition: opacity 0.2s ease 0.25s;
+}
+
+#island.dragging {
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.16);
+}
+
+/* ------------------------------------------------------------ bar */
+
+.bar {
+  position: relative;
+  flex: 0 0 var(--bar-h);
+  height: var(--bar-h);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 22px 0 8px;
+  cursor: grab;
+}
+
+#island.dragging .bar {
+  cursor: grabbing;
+}
+
+.bar button,
+.bar .progress {
+  cursor: pointer;
+}
+
+.cover {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-left: 6px; /* square corners must stay inside the round end of the bar */
+  border-radius: 4px; /* Spotify guideline */
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  cursor: grab;
+}
+
+#island.dragging .cover {
+  cursor: grabbing;
+}
+
+.meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.title-row {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  height: 18px;
+}
+
+.title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+}
+
+.artist {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  color: var(--dim);
+}
+
+.time {
+  flex: none;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+  transition: opacity 0.18s ease;
+}
+
+.vol {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 10px;
+  background: linear-gradient(90deg, transparent, var(--bg) 10px);
+  color: var(--fg);
+  opacity: 0;
+  transform: translateY(-50%) translateX(6px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+  pointer-events: none;
+}
+
+.vol svg {
+  width: 14px;
+  height: 14px;
+}
+
+.vol svg path:first-child {
+  fill: currentColor;
+}
+
+.vol-track {
+  position: relative;
+  width: 40px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--faint);
+  overflow: hidden;
+}
+
+.vol-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: var(--fg);
+}
+
+.vol-num {
+  width: 22px;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.bar.show-vol .vol {
+  opacity: 1;
+  transform: translateY(-50%);
+}
+
+.bar.show-vol .time {
+  opacity: 0;
+}
+
+/* progress */
+
+.progress {
+  --p: 0;
+  height: 12px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.progress .track {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--faint);
+  transition: height 0.15s ease;
+}
+
+.progress .fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: left;
+  transform: scaleX(var(--p));
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+}
+
+.progress .knob {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--p) * 100%);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--knob);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.15s ease;
+}
+
+.progress:hover .track,
+.progress.seeking .track {
+  height: 5px;
+}
+
+.progress:hover .knob,
+.progress.seeking .knob {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.next {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 10.5px;
+  color: var(--dim);
+}
+
+.next-label {
+  color: var(--label);
+}
+
+/* transport controls: tucked away when collapsed, slide in when open */
+
+.controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 0;
+  margin-left: -11px;
+  margin-right: -8px;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    max-width 0.3s var(--ease-out),
+    margin 0.3s var(--ease-out),
+    opacity 0.15s ease;
+}
+
+#island.open .controls {
+  max-width: 110px;
+  margin-left: 0;
+  margin-right: -10px;
+  opacity: 1;
+  transition:
+    max-width 0.38s var(--spring),
+    margin 0.38s var(--spring),
+    opacity 0.25s ease 0.08s;
+}
+
+.ctl {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--fg);
+  transition:
+    background 0.12s ease,
+    transform 0.15s var(--spring);
+}
+
+.ctl:hover {
+  background: rgb(var(--ink) / 0.1);
+}
+
+.ctl:active {
+  transform: scale(0.88);
+}
+
+.ctl svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ctl svg .solid {
+  fill: currentColor;
+  stroke: none;
+}
+
+.ctl.play {
+  width: 34px;
+  height: 34px;
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.ctl.play:hover {
+  background: var(--strong);
+  transform: scale(1.06);
+}
+
+.ctl.play:active {
+  transform: scale(0.92);
+}
+
+.ctl .i-play,
+#island.paused .ctl .i-pause {
+  display: none;
+}
+
+#island.paused .ctl .i-play {
+  display: block;
+}
+
+/* ------------------------------------------------------------ drawer */
+
+.drawer {
+  flex: 0 0 var(--drawer-h);
+  height: var(--drawer-h);
+  width: var(--exp-w);
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 10px 10px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.14s ease,
+    transform 0.2s ease;
+}
+
+#island.up .drawer {
+  padding: 10px 10px 4px;
+  transform: translateY(6px);
+}
+
+#island.open .drawer {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.26s ease 0.1s,
+    transform 0.34s var(--spring) 0.06s;
+}
+
+.drawer-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px 8px;
+}
+
+#island.up .drawer-head {
+  order: 0;
+}
+
+.tabs {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 3px;
+  border-radius: 11px;
+  background: rgb(var(--ink) / 0.06);
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  height: 26px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--dim);
+  transition: color 0.2s ease;
+}
+
+.tab.active {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.tab-pill {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  height: 26px;
+  border-radius: 8px;
+  background: rgb(var(--ink) / 0.12);
+  transition: transform 0.32s var(--spring);
+}
+
+.tabs[data-active="library"] .tab-pill {
+  transform: translateX(100%);
+}
+
+.tabs[data-active="recent"] .tab-pill {
+  transform: translateX(200%);
+}
+
+.pin {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--dim);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    transform 0.25s var(--spring);
+}
+
+.pin svg {
+  width: 17px;
+  height: 17px;
+  transform: rotate(40deg);
+  transition: transform 0.25s var(--spring);
+}
+
+.pin:hover {
+  background: rgb(var(--ink) / 0.08);
+  color: var(--fg);
+}
+
+.pin.on {
+  color: var(--accent);
+  background: rgb(var(--ink) / 0.08);
+}
+
+.pin.on svg {
+  transform: rotate(0deg);
+}
+
+.pin.on svg path:first-child {
+  fill: currentColor;
+}
+
+/* list */
+
+.list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-right: -4px;
+  padding-right: 4px;
+}
+
+.list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.list::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: rgb(var(--ink) / 0.16);
+}
+
+.list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* drawer volume slider */
+
+.drawer-vol {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px 0;
+  margin-top: 4px;
+  border-top: 1px solid rgb(var(--ink) / 0.06);
+  transition: opacity 0.15s ease;
+}
+
+.drawer-vol.disabled > :not(.by-spotify) {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.vol-mute {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  color: var(--dim);
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
+}
+
+.vol-mute:hover {
+  background: rgb(var(--ink) / 0.08);
+  color: var(--fg);
+}
+
+.vol-mute svg {
+  width: 15px;
+  height: 15px;
+}
+
+.vol-mute svg path:first-child {
+  fill: currentColor;
+}
+
+.drawer-vol.muted .vol-mute .wave {
+  opacity: 0.2;
+}
+
+.vol-slider {
+  --v: 0;
+  flex: 1;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.vol-slider .track {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--faint);
+  transition: height 0.15s ease;
+}
+
+.vol-slider .fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: left;
+  transform: scaleX(var(--v));
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+}
+
+.vol-slider .knob {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--v) * 100%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--knob);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, -50%) scale(0.85);
+  transition: transform 0.15s ease;
+}
+
+.vol-slider:hover .track,
+.vol-slider.dragging .track {
+  height: 5px;
+}
+
+.vol-slider:hover .knob,
+.vol-slider.dragging .knob {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.vol-slider-num {
+  flex: none;
+  width: 26px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--dim);
+}
+
+.section-label {
+  padding: 6px 8px 4px;
+  font-size: 10.5px;
+  letter-spacing: 0.4px;
+  color: var(--label);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 46px;
+  padding: 0 8px;
+  border-radius: 11px;
+  text-align: left;
+  transition: background 0.12s ease;
+}
+
+.row:hover {
+  background: rgb(var(--ink) / 0.07);
+}
+
+.row:active {
+  background: rgb(var(--ink) / 0.11);
+}
+
+.row.current {
+  background: rgb(var(--ink) / 0.05);
+}
+
+.row-cover {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+}
+
+.row-cover svg {
+  width: 16px;
+  height: 16px;
+  fill: #fff;
+  stroke: none;
+}
+
+.row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-title,
+.row-sub {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.row-title {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.row.current .row-title {
+  color: var(--accent);
+}
+
+.row-sub {
+  margin-top: 1px;
+  font-size: 11px;
+  color: var(--dim);
+}
+
+.row-meta {
+  flex: none;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--label);
+}
+
+.row-index {
+  flex: none;
+  width: 16px;
+  font-size: 10.5px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--label);
+}
+
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 16px;
+  height: 11px;
+  justify-content: center;
+}
+
+.eq i {
+  width: 2.5px;
+  border-radius: 1px;
+  background: var(--accent);
+  animation: eq 0.9s ease-in-out infinite;
+}
+
+.eq i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.eq i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+/* Also while the drawer is closed or a fullscreen app covers us: an unseen
+   animation would still cost a repaint per display frame. */
+#island.paused .eq i,
+#island:not(.open) .eq i,
+body.suppressed .eq i {
+  animation-play-state: paused !important;
+}
+
+@keyframes eq {
+  0%,
+  100% {
+    height: 3px;
+  }
+  50% {
+    height: 11px;
+  }
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 6px;
+  margin-bottom: 2px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.back svg {
+  width: 15px;
+  height: 15px;
+}
+
+.back:hover {
+  background: rgb(var(--ink) / 0.07);
+}
+
+.empty {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+/* ------------------------------------------------------------ real-data states */
+
+.cover-note {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  color: var(--label);
+}
+
+.cover-note svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cover.empty .cover-note {
+  display: grid;
+}
+
+/* Nothing playing: calm, no fake progress or pause overlay. */
+#island.absent .progress {
+  opacity: 0;
+}
+
+#island.absent .title {
+  font-weight: 500;
+  color: var(--dim);
+}
+
+.ctl:disabled {
+  opacity: 0.3;
+  cursor: default;
+  pointer-events: none;
+}
+
+.progress.locked {
+  cursor: default;
+}
+
+.progress.locked .knob {
+  display: none;
+}
+
+/* ------------------------------------------------------------ Spotify account */
+
+.connect {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 34px 20px 20px;
+  text-align: center;
+}
+
+.connect-icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  color: var(--accent);
+}
+
+.connect-icon svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 1.6;
+}
+
+.connect-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.connect-sub {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--dim);
+}
+
+.connect-btn {
+  margin-top: 10px;
+  padding: 8px 22px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition:
+    transform 0.15s var(--spring),
+    background 0.15s ease;
+}
+
+.connect-btn:hover {
+  filter: brightness(1.1);
+  transform: scale(1.04);
+}
+
+.connect-btn:active {
+  transform: scale(0.96);
+}
+
+.connect.setup {
+  gap: 7px;
+  padding: 8px 8px 12px;
+}
+
+.setup .connect-sub {
+  margin-bottom: 4px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px 7px 10px;
+  border-radius: 10px;
+  background: rgb(var(--ink) / 0.06);
+  font-size: 12px;
+  text-align: left;
+}
+
+.step b {
+  color: var(--dim);
+}
+
+.step span {
+  flex: 1;
+}
+
+.step-btn {
+  flex: none;
+  min-width: 66px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.12);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.step-btn:hover {
+  background: rgb(var(--ink) / 0.2);
+}
+
+.step-btn.main {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.connect-err {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--err);
+}
+
+.banner {
+  margin: 2px 4px 6px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(255, 138, 128, 0.12);
+  color: var(--err-text);
+  font-size: 11px;
+}
+
+.link {
+  margin-top: 6px;
+  color: var(--accent);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ------------------------------------------------------------ pin: bar-only mode */
+
+.bar-pin {
+  flex: none;
+  display: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-right: -12px;
+  border-radius: 50%;
+  color: var(--accent);
+  transition:
+    background 0.12s ease,
+    transform 0.15s var(--spring);
+}
+
+.bar-pin svg {
+  width: 15px;
+  height: 15px;
+}
+
+.bar-pin svg path:first-child {
+  fill: currentColor;
+}
+
+.bar-pin:hover {
+  background: rgb(var(--ink) / 0.1);
+}
+
+.bar-pin:active {
+  transform: scale(0.88);
+}
+
+#island.pin-bar .bar-pin {
+  display: grid;
+}
+
+/* The drawer opens on click, so show the transport on hover. */
+#island.hovering .controls {
+  max-width: 110px;
+  margin-left: 0;
+  margin-right: -2px;
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------ mini dot (floating, idle) */
+
+#island.mini {
+  width: var(--bar-h);
+  /* Once it is round, .plate takes over as the background: it ends under the
+     ring, so no dark fringe shows around it. */
+  animation: dot-background 1ms 0.34s forwards;
+  box-shadow: none;
+}
+
+@keyframes dot-background {
+  to {
+    background-color: transparent;
+  }
+}
+
+/* Opening it again: solid at once, not faded in. */
+#island:not(.mini).from-dot {
+  transition-duration: 0.42s, 0.46s, 0.4s, 0.25s, 0.34s, 0s;
+}
+
+.plate {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle closest-side, var(--bg) calc(100% - 1.5px), transparent calc(100% - 0.9px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+#island.mini .plate {
+  opacity: 1;
+}
+
+#island.mini .bar > :not(.cover) {
+  opacity: 0;
+}
+
+#island.mini .cover {
+  margin-left: 0;
+  background: none !important;
+  box-shadow: none;
+}
+
+/* The mini dot shows our own mark instead of the cover, which may not be
+   cropped to a circle or animated. */
+.mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mark svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.4;
+}
+
+#island.mini .mark {
+  opacity: 1;
+}
+
+#island.mini .cover-note {
+  display: none;
+}
+
+/* Progress ring around the dot. */
+#island::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(
+    var(--accent) calc(var(--p, 0) * 1turn),
+    rgb(var(--ink) / 0.14) 0
+  );
+  /* A gradient stays perfectly round at any display scaling; box edges snap
+     to whole pixels and flatten the circle. */
+  mask: radial-gradient(
+    circle closest-side,
+    transparent calc(100% - 3.8px),
+    #000 calc(100% - 3.2px),
+    #000 calc(100% - 1px),
+    transparent calc(100% - 0.4px)
+  );
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+#island.mini::after {
+  opacity: 1;
+  transition: opacity 0.25s ease 0.2s;
+}
+
+#island.absent.mini::after {
+  opacity: 0;
+}
+
+/* Clicking the bar (outside the cover / progress / buttons) opens the drawer. */
+/* Strip along the edge a hidden island keeps: click to open, drag to move. */
+#peek {
+  position: absolute;
+  left: var(--peek-x, -100px);
+  top: var(--peek-y, -100px);
+  width: var(--peek-w, 0);
+  height: var(--peek-h, 0);
+  cursor: grab;
+  pointer-events: none;
+}
+
+body.is-hidden #peek {
+  pointer-events: auto;
+}
+
+#island.mini,
+#island.mini .cover {
+  cursor: grab;
+}
+
+/* ------------------------------------------------------------ drawer toolbar */
+
+.tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.tool {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+  border-radius: 9px;
+  color: var(--dim);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    transform 0.25s var(--spring);
+}
+
+.tool svg {
+  width: 17px;
+  height: 17px;
+}
+
+.tool:hover:not(:disabled) {
+  background: rgb(var(--ink) / 0.08);
+  color: var(--fg);
+}
+
+.tool:active:not(:disabled) {
+  transform: scale(0.86);
+}
+
+.tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tool.on {
+  color: var(--accent);
+}
+
+/* A little dot under an active mode, like Spotify's own buttons. */
+.tool.on:not(.like)::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.like.on {
+  animation: like-pop 0.35s var(--spring);
+}
+
+@keyframes like-pop {
+  40% {
+    transform: scale(1.25);
+  }
+}
+
+.tool .badge {
+  position: absolute;
+  top: 6px;
+  right: 3px;
+  display: none;
+  min-width: 9px;
+  height: 9px;
+  padding: 0 1px;
+  border-radius: 5px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 7.5px;
+  font-weight: 700;
+  line-height: 9px;
+  text-align: center;
+}
+
+.tool.one .badge {
+  display: block;
+}
+
+#island.needs-login .tools {
+  display: none;
+}
+
+/* The device list has no tab; no tab looks selected while it shows. */
+.tabs[data-active="settings"] .tab-pill,
+.tabs[data-active="terms"] .tab-pill,
+.tabs[data-active="privacy"] .tab-pill,
+.tabs[data-active="devices"] .tab-pill {
+  opacity: 0;
+}
+
+/* ------------------------------------------------------------ device rows */
+
+.device-icon {
+  display: grid;
+  place-items: center;
+  background: rgb(var(--ink) / 0.07) !important;
+  color: var(--dim);
+}
+
+.row-cover.device-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+}
+
+.row.device.current .device-icon {
+  color: var(--accent);
+}
+
+.banner .link {
+  margin-left: 6px;
+  font-size: 11px;
+}
+
+/* Smart Shuffle: a little sparkle on the shuffle button. */
+.tool.smart::before {
+  content: "✦";
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  font-size: 8px;
+  line-height: 1;
+  color: var(--accent);
+}
+
+/* ------------------------------------------------------------ right-click menu */
+
+.ctx {
+  position: absolute;
+  z-index: 10;
+  width: 196px;
+  padding: 6px;
+  border-radius: 13px;
+  background: var(--menu-bg);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.1);
+  opacity: 0;
+  transform: scale(0.96);
+  transform-origin: top left;
+  pointer-events: none;
+  transition:
+    opacity 0.12s ease,
+    transform 0.16s var(--spring);
+}
+
+.ctx.show {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.ctx-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: var(--fg);
+  text-align: left;
+}
+
+.ctx-item:hover:not(:disabled) {
+  background: rgb(var(--ink) / 0.09);
+}
+
+.ctx-item:disabled {
+  color: var(--dim);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ctx-icon {
+  width: 16px;
+  text-align: center;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.ctx-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: rgb(var(--ink) / 0.08);
+}
+
+/* ------------------------------------------------------------ glow while playing */
+
+/* A soft rim in the album's color that breathes while music plays. Its opacity
+   is set in main.ts: a calm pulse by motion(), or the loudness of the music by
+   showLevel(). */
+.glow-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    inset 0 0 20px color-mix(in srgb, var(--accent) 60%, transparent);
+  opacity: 0;
+  will-change: opacity;
+  pointer-events: none;
+}
+
+/* Lights drifting behind the content of the bar, moved by motion() in
+   main.ts at a fixed pace. The two outer ones lean to neighbouring hues. */
+.glow-core {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  opacity: 0;
+  will-change: opacity;
+  pointer-events: none;
+}
+
+.glow-core i {
+  --flow: oklch(from var(--accent) min(l, 0.6) c h); /* capped: grey text stays readable */
+  position: absolute;
+  left: 17.5%;
+  top: -80%;
+  width: 65%;
+  height: 260%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--flow) 38%, transparent), transparent);
+  will-change: transform;
+}
+
+.glow-core i:nth-child(2) {
+  --flow: oklch(from var(--accent) min(l, 0.6) c calc(h + 40));
+}
+
+.glow-core i:nth-child(3) {
+  --flow: oklch(from var(--accent) min(l, 0.6) c calc(h - 35));
+}
+
+#island.open .glow-core,
+#island.paused .glow-core,
+#island.mini .glow-core,
+#island.paused .glow-rim,
+#island.mini .glow-rim {
+  transition: opacity 0.4s ease;
+}
+
+/* ------------------------------------------------------------ settings page */
+
+.gear {
+  flex: none;
+  margin: 0 -6px;
+}
+
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.set-toggle:hover {
+  background: rgb(var(--ink) / 0.07);
+}
+
+.set-label {
+  flex: none;
+  font-size: 12px;
+}
+
+.segs {
+  display: flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: rgb(var(--ink) / 0.06);
+}
+
+.seg {
+  min-width: 34px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  color: var(--dim);
+}
+
+.seg:hover {
+  color: var(--fg);
+}
+
+.seg.on {
+  background: rgb(var(--ink) / 0.14);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: rgb(var(--ink) / 0.2);
+  transition: background 0.15s ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s ease;
+}
+
+.switch.on {
+  background: var(--accent);
+}
+
+.switch.on::after {
+  transform: translateX(14px);
+}
+
+.size-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.size-range {
+  width: 190px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.size-num {
+  width: 36px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ------------------------------------------------------------ Spotify attribution */
+
+.by-spotify {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 11px; /* clear space: half the height of the icon */
+  margin-left: 6px;
+  padding: 4px 2px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--dim);
+}
+
+.by-spotify:hover {
+  color: var(--fg);
+}
+
+.spotify-logo img {
+  display: block;
+  width: 74px; /* at least 70 */
+}
+
+.spotify-icon {
+  flex: none;
+  margin-left: 11px; /* clear space: half the height of the icon */
+  padding: 4px 0;
+}
+
+.spotify-icon img {
+  display: block;
+  width: 24px; /* the file has a margin: the icon itself is 22 px, at least 21 is required */
+}
+
+.spotify-icon:empty,
+#island.open .spotify-icon,
+#island.absent .spotify-icon {
+  display: none;
+}
+
+.row-open {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: -4px;
+  border-radius: 6px;
+  color: var(--label);
+}
+
+.row-open:hover {
+  background: rgb(var(--ink) / 0.12);
+  color: var(--fg);
+}
+
+.row-open svg {
+  width: 13px;
+  height: 13px;
+}
+
+.explicit {
+  display: inline-block;
+  flex: none;
+  align-self: center;
+  margin-left: 5px;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: rgb(var(--ink) / 0.5);
+  color: var(--bg);
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 12px;
+  vertical-align: 1px;
+}
+
+.title-row .explicit {
+  margin-left: -2px;
+}
+
+.explicit[hidden] {
+  display: none;
+}
+
+/* Play / pause only: not linked, or no Premium. */
+#island.basic #btn-prev,
+#island.basic #btn-next {
+  display: none;
+}
+
+#island.paused:not(.absent) .time::before {
+  content: "❚❚";
+  margin-right: 5px;
+  font-size: 7px;
+  vertical-align: 1px;
+}
+
+.like .check,
+.like.on .plus {
+  display: none;
+}
+
+.like.on .check {
+  display: block;
+}
+
+.row-cover svg.plus {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #fff;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+
+.pager .seg {
+  background: rgb(var(--ink) / 0.08);
+  font-size: 15px;
+}
+
+.pager .seg:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.legal {
+  padding: 0 8px 12px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+
+.legal h3 {
+  margin: 12px 0 2px;
+  font-size: 12.5px;
+  color: var(--fg);
+}
+
+.legal p,
+.legal ul {
+  margin: 4px 0;
+}
+
+.legal ul {
+  padding-left: 18px;
+}
+
+.legal-links {
+  display: flex;
+  gap: 18px;
+}

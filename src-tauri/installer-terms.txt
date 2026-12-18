@@ -1,0 +1,185 @@
+﻿Music Island end-user agreement
+
+Version 1, 19 December 2026
+
+By installing or using Music Island you agree to these terms. If you do not agree, do not use it.
+
+Not a Spotify product
+
+Music Island is an independent program. It is not made, endorsed or sponsored by Spotify. Spotify and its logo are trademarks of Spotify AB. Song information and cover art are supplied and made available by Spotify.
+
+What you may do
+
+- You may use Music Island for personal, non-commercial purposes.
+- You need your own Spotify account and Client ID. Controls other than play and pause need Spotify Premium. Spotify's own terms apply to your account and Client ID.
+- You must not modify or create derivative works based on the Spotify Platform, the Spotify Service or Spotify Content.
+- You must not decompile, reverse-engineer or disassemble the Spotify Platform, the Spotify Service or Spotify Content, to the fullest extent allowed by law.
+- You must not use Music Island to copy or record Spotify Content.
+
+The source code of Music Island itself is available under the MIT license. These terms do not limit your rights under that license, and the license gives you no rights to anything that belongs to Spotify.
+
+No warranty
+
+Music Island is provided as it is. Its authors make no warranties of any kind on behalf of Spotify, and disclaim all implied warranties regarding the Spotify Platform, the Spotify Service and Spotify Content, including merchantability, fitness for a particular purpose and non-infringement.
+
+Responsibility
+
+The authors of Music Island, and not Spotify or any other third party, are responsible for Music Island. To the fullest extent allowed by law, Spotify and other third parties have no liability for it. To the same extent, the authors are not liable for damage resulting from its use.
+
+Spotify's rights
+
+Spotify is a third-party beneficiary of this agreement and may enforce it directly.
+
+Privacy
+
+The privacy policy explains what Music Island reads and stores. You can unlink your Spotify account at any time on the settings page or in the tray menu.
+
+------------------------------------------------------------
+
+Music Island privacy policy
+
+Version 1, 19 December 2026
+
+Music Island is a free, open-source Windows program. It has no server. Its authors do not receive any of your information. Your use of Music Island, and how it collects and uses data, is subject to this policy.
+
+What it reads
+
+- From Windows: the song, artist, album, cover art, play state and position that the Spotify app on this computer reports.
+- From Spotify, only after you link your account: what is playing and next in the queue, your playlists and Liked Songs, recently played songs, your devices, volume, shuffle and repeat, and your Spotify user ID (to play your Liked Songs).
+
+It never sees your Spotify password, does not listen to sound, and does not build statistics or profiles.
+
+How it is used
+
+The information is used only to show it to you and to carry out what you click. It is not sold, not used for advertising, not used to train AI, and not shared with anyone. The only service Music Island talks to is Spotify, which sees your requests and your IP address as it does with any app; see Spotify's own privacy policy.
+
+What is stored on this computer
+
+- A sign-in token from Spotify, encrypted with Windows DPAPI for your Windows account.
+- Your Spotify Client ID, your settings and the position of the island.
+- Cover art that the built-in browser component (Microsoft WebView2) keeps for a short time to avoid loading it again.
+- A log of errors. It contains no tokens, song names or playlist names.
+
+Lists and song details are kept only in memory and are gone when you quit.
+
+Unlinking and deleting
+
+Choose "Unlink" on the settings page of the drawer, or "Unlink Spotify account" in the tray menu. Music Island immediately stops asking Spotify for data and deletes the sign-in token, the lists and the cached cover art. You can also withdraw access at https://www.spotify.com/account/apps/. To remove everything else, uninstall the program and delete the folders named app.musicisland.desktop in %APPDATA% and %LOCALAPPDATA%.
+
+Cookies
+
+Music Island itself sets no cookies and allows nobody to collect browsing information. Signing in happens in your own browser on Spotify's website, where Spotify and its partners may set cookies. You can manage or delete those in the settings of your browser.
+
+Who is responsible
+
+Music Island, not Spotify, is responsible for what Music Island does with your data under this policy. You use your own Spotify Client ID, so the terms you accepted with Spotify as a developer apply to you as well.
+
+Contact
+
+Questions about your information: open an issue at https://github.com/johnm200401/music-island-app/issues. Issues are public, so please do not include private details. A change to this policy that matters will be shown in the program for you to agree to again.
+
+------------------------------------------------------------
+
+Music Island 使用者條款
+
+第 1 版，2026 年 12 月 19 日
+
+安裝或使用 Music Island 就表示你同意這些條款。如果不同意，請不要使用。中文和英文版本不一致時，以英文版為準。
+
+不是 Spotify 的產品
+
+Music Island 是獨立的程式，不是由 Spotify 製作、認可或贊助。Spotify 和它的標誌是 Spotify AB 的商標。歌曲資訊和封面由 Spotify 提供。
+
+你可以怎麼使用
+
+- 你可以把 Music Island 用於個人、非商業的用途。
+- 你需要自己的 Spotify 帳號和 Client ID。播放和暫停以外的控制需要 Spotify Premium。你的帳號和 Client ID 適用 Spotify 自己的條款。
+- 不可以修改 Spotify 平台、Spotify 服務或 Spotify 內容，也不可以用它們製作衍生作品。
+- 在法律允許的最大範圍內，不可以對 Spotify 平台、Spotify 服務或 Spotify 內容進行反編譯、逆向工程或反組譯。
+- 不可以用 Music Island 複製或錄製 Spotify 的內容。
+
+Music Island 自己的原始碼採用 MIT 授權。這些條款不會限制你在該授權下的權利，而該授權也不會給你任何屬於 Spotify 的權利。
+
+不提供保證
+
+Music Island 依現況提供。作者不代表 Spotify 做出任何保證，並排除與 Spotify 平台、Spotify 服務和 Spotify 內容有關的所有默示保證，包括適售性、符合特定用途和不侵權。
+
+責任
+
+Music Island 由它的作者負責，不是由 Spotify 或其他第三方負責。在法律允許的最大範圍內，Spotify 和其他第三方對 Music Island 不負任何責任；作者也不對使用它造成的損害負責。
+
+Spotify 的權利
+
+Spotify 是這份條款的第三方受益人，可以直接執行這份條款。
+
+隱私
+
+隱私權政策說明 Music Island 會讀取和儲存什麼。你隨時可以在設定頁或系統匣選單中斷 Spotify 帳號連結。
+
+------------------------------------------------------------
+
+Music Island 隱私權政策
+
+第 1 版，2026 年 12 月 19 日
+
+Music Island 是免費、開放原始碼的 Windows 程式。它沒有伺服器，作者不會收到你的任何資料。你使用 Music Island，以及它如何蒐集和使用資料，都依照這份政策。
+
+會讀取什麼
+
+- 從 Windows：這台電腦的 Spotify 提供的歌名、歌手、專輯、封面、播放狀態和進度。
+- 從 Spotify（連結帳號之後才會）：正在播放和接下來的歌、你的歌單和已按讚的歌曲、最近播放、播放裝置、音量、隨機和重複播放，以及你的 Spotify 使用者 ID（用來播放已按讚的歌曲）。
+
+它看不到你的 Spotify 密碼，不會聽聲音，也不會做統計或分析你的喜好。
+
+怎麼使用
+
+資料只用來顯示給你看，以及執行你按下的動作。不會販售、不會用於廣告、不會用來訓練 AI，也不會分享給任何人。Music Island 只會連線到 Spotify；和其他 App 一樣，Spotify 會看到你的請求和 IP 位址，請參考 Spotify 自己的隱私權政策。
+
+這台電腦上會存什麼
+
+- Spotify 的登入憑證，用 Windows DPAPI 加密，只有你的 Windows 帳號能解開。
+- 你的 Spotify Client ID、設定，以及島的位置。
+- 內建瀏覽器元件（Microsoft WebView2）暫時保留的封面圖，避免重複下載。
+- 錯誤紀錄。裡面沒有憑證、歌名或歌單名稱。
+
+清單和歌曲資料只放在記憶體裡，結束程式就沒有了。
+
+中斷連結與刪除
+
+在清單上方的設定頁按「中斷連結」，或在系統匣選單選「中斷 Spotify 帳號連結」。Music Island 會立刻停止向 Spotify 要資料，並刪除登入憑證、清單和暫存的封面圖。你也可以到 https://www.spotify.com/account/apps/ 取消授權。要刪除其他資料，請解除安裝，再刪掉 %APPDATA% 和 %LOCALAPPDATA% 裡名為 app.musicisland.desktop 的資料夾。
+
+Cookie
+
+Music Island 本身不使用 Cookie，也不讓任何人蒐集你的瀏覽紀錄。登入是在你自己的瀏覽器、Spotify 的網站上進行，Spotify 和它的合作夥伴可能會設定 Cookie。你可以在瀏覽器的設定裡管理或刪除。
+
+誰負責
+
+Music Island 怎麼處理你的資料，由 Music Island 依這份政策負責，不是 Spotify。你使用的是自己的 Spotify Client ID，所以你以開發者身分接受的 Spotify 條款也適用於你。
+
+聯絡方式
+
+對你的資料有疑問，請到 https://github.com/johnm200401/music-island-app/issues 提出。那裡是公開的，請不要寫私人資料。這份政策如果有重要的修改，程式會再次請你同意。
+
+------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 Music Island contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
