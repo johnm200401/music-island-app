@@ -8,6 +8,8 @@ A floating "dynamic island" for the Windows desktop that shows and controls what
 
 Click the link above, then run the downloaded file.
 
+![Demo: opening the drawer, playlists, changing skins, dragging](docs/demo-en.gif)
+
 ![Four skins: Classic dark, Pure black, Light, Album color](docs/skins-en.png)
 
 > Music Island is an independent third-party app. It is **not an official Spotify product** and is not endorsed or sponsored by Spotify. Spotify is a trademark of Spotify AB. Song information and cover art are supplied and made available by Spotify.

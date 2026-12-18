@@ -8,6 +8,8 @@ Windows 桌面上的懸浮「動態島」，用來看和控制 Spotify 正在播
 
 點上面的連結就會下載，下載後點兩下安裝。
 
+![操作示範：展開、看歌單、換皮膚、拖曳移動](docs/demo.gif)
+
 ![4 款皮膚：經典黑、純黑、淺色、封面色](docs/skins.png)
 
 > Music Island 是獨立的第三方程式，**不是 Spotify 的官方產品**，也沒有得到 Spotify 的認可或贊助。Spotify 是 Spotify AB 的商標。歌曲資訊和封面由 Spotify 提供。
