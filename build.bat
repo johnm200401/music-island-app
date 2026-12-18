@@ -35,6 +35,8 @@ if defined VCVARS (
 
 echo.
 echo [2/2] Building Music Island...
+rem Keep the Windows user name out of the program (cargo paths in error texts).
+set "CARGO_ENCODED_RUSTFLAGS=--remap-path-prefix=%USERPROFILE%\.cargo=cargo"
 call npm run tauri build
 if errorlevel 1 (
     echo.

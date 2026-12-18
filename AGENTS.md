@@ -104,4 +104,5 @@ This edition follows Spotify's Developer Terms, Developer Policy and Design Guid
 
 - **Do not build the installer after every change.** Finish the whole batch of features / fixes first.
 - Before packaging, **ask the user whether anything else should go in**. Only run `npm run tauri build` / `build.bat` once they confirm there is nothing to add.
+- Build installers for other people with `build.bat`: it keeps the Windows user name out of the program (`--remap-path-prefix`). A plain `npm run tauri build` does not.
 - To compile for testing without producing an installer: `npm run tauri build -- --no-bundle`.
